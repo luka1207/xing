@@ -1,0 +1,18 @@
+{
+  "name": "Xing",
+  "short_name": "Xing",
+  "description": "Llogaritës pikësh për lojën Xing",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D0D0D",
+  "theme_color": "#0D0D0D",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%230D0D0D'/><text y='380' x='256' font-size='380' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>X</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
