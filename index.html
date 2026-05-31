@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Xing">
 <title>Xing — Pikët</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230D0D0D'/><text y='.9em' font-size='72' x='50%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>X</text></svg>">
+<link rel="manifest" href="./manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -468,13 +469,13 @@
   <div class="team-panel team-a" id="panel-a">
     <div class="team-color-bar"></div>
     <input class="team-name-input" id="name-a" value="SKUADRA A" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" />
-    <div class="total-score" id="score-a">0</div>
+    <div class="total-score" id="score-a" onclick="openEditScore('a')" style="cursor:pointer;position:relative;">0<span style="position:absolute;top:2px;right:-4px;font-size:10px;opacity:0.35;font-family:'DM Sans',sans-serif;font-weight:500;">✎</span></div>
     <div class="rounds-label" id="rounds-a">0 dore</div>
   </div>
   <div class="team-panel team-b" id="panel-b">
     <div class="team-color-bar"></div>
     <input class="team-name-input" id="name-b" value="SKUADRA B" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" />
-    <div class="total-score" id="score-b">0</div>
+    <div class="total-score" id="score-b" onclick="openEditScore('b')" style="cursor:pointer;position:relative;">0<span style="position:absolute;top:2px;right:-4px;font-size:10px;opacity:0.35;font-family:'DM Sans',sans-serif;font-weight:500;">✎</span></div>
     <div class="rounds-label" id="rounds-b">0 dore</div>
   </div>
 </div>
@@ -547,6 +548,46 @@
       <div class="stat-lbl">Lojëra gjithsej</div>
     </div>
     <div id="games-log"></div>
+  </div>
+</div>
+
+
+<!-- EDIT SCORE OVERLAY -->
+<div id="edit-overlay" style="
+  display:none; position:fixed; inset:0; z-index:160;
+  background:rgba(0,0,0,0.6); align-items:flex-end;">
+  <div style="
+    width:100%; background:var(--surface);
+    border-radius:20px 20px 0 0;
+    border-top:0.5px solid var(--border);
+    padding:14px 16px calc(14px + var(--safe-bottom));
+  ">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+      <div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:0.8px;text-transform:uppercase;">
+        Ndrysho totalin — <span id="edit-team-label" style="color:var(--text)"></span>
+      </div>
+      <button onclick="closeEditScore()" style="background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;padding:4px 8px;-webkit-tap-highlight-color:transparent;">×</button>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:12px;padding:0 4px;">
+      <span style="font-size:13px;color:var(--muted);">Aktualisht:</span>
+      <span id="edit-current" style="font-family:'Bebas Neue',sans-serif;font-size:32px;"></span>
+      <span style="font-size:13px;color:var(--muted);">→ I ri:</span>
+      <span id="edit-display" style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--win);">0</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+      <button class="np-btn" onclick="editNpPress('1')">1</button>
+      <button class="np-btn" onclick="editNpPress('2')">2</button>
+      <button class="np-btn" onclick="editNpPress('3')">3</button>
+      <button class="np-btn" onclick="editNpPress('4')">4</button>
+      <button class="np-btn" onclick="editNpPress('5')">5</button>
+      <button class="np-btn" onclick="editNpPress('6')">6</button>
+      <button class="np-btn" onclick="editNpPress('7')">7</button>
+      <button class="np-btn" onclick="editNpPress('8')">8</button>
+      <button class="np-btn" onclick="editNpPress('9')">9</button>
+      <button class="np-btn np-del" onclick="editNpDel()">⌫</button>
+      <button class="np-btn" onclick="editNpPress('0')">0</button>
+      <button class="np-btn np-ok" onclick="editNpConfirm()">OK</button>
+    </div>
   </div>
 </div>
 
@@ -857,6 +898,54 @@ document.addEventListener('touchmove', function(e) {
   }
 }, { passive: false });
 
+
+/* ── EDIT TOTAL SCORE ── */
+let editTarget = null;
+let editValue = '0';
+
+function openEditScore(team) {
+  editTarget = team;
+  editValue = String(state[team]);
+  const name = team === 'a' ? state.nameA : state.nameB;
+  const color = team === 'a' ? 'var(--red)' : 'var(--blue)';
+  document.getElementById('edit-team-label').textContent = name;
+  document.getElementById('edit-team-label').style.color = color;
+  document.getElementById('edit-current').textContent = state[team];
+  document.getElementById('edit-current').style.color = color;
+  document.getElementById('edit-display').textContent = editValue;
+  const ov = document.getElementById('edit-overlay');
+  ov.style.display = 'flex';
+}
+
+function closeEditScore() {
+  document.getElementById('edit-overlay').style.display = 'none';
+  editTarget = null;
+}
+
+function editNpPress(d) {
+  if (editValue === '0') editValue = d;
+  else if (editValue.length < 4) editValue += d;
+  document.getElementById('edit-display').textContent = editValue;
+}
+
+function editNpDel() {
+  editValue = editValue.length > 1 ? editValue.slice(0,-1) : '0';
+  document.getElementById('edit-display').textContent = editValue;
+}
+
+function editNpConfirm() {
+  const newVal = Math.max(0, parseInt(editValue) || 0);
+  state[editTarget] = newVal;
+  updateTarget();
+  updateUI();
+  save();
+  closeEditScore();
+}
+
+document.getElementById('edit-overlay').addEventListener('click', function(e){
+  if (e.target === this) closeEditScore();
+});
+
 /* ── PAGE VISIBILITY: ruaj kur faqja fshihet (lock screen, tab switch, app switch) ── */
 document.addEventListener('visibilitychange', function() {
   if (document.visibilityState === 'hidden') {
@@ -875,6 +964,11 @@ document.addEventListener('visibilitychange', function() {
 // ruaj edhe kur mbyllet/lock
 window.addEventListener('pagehide', save);
 window.addEventListener('beforeunload', save);
+
+/* ── SERVICE WORKER ── */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', {scope: './'}).catch(() => {});
+}
 
 /* ── BOOT ── */
 load(); updateUI(); rebuildHistory();
